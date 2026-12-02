@@ -351,7 +351,7 @@
 
   "quotation.title": "عروض الأسعار",
   "quotation.compare": "مقارنة العروض",
-  "quotation.searchHint": "ابحث بمقدم الخدمة أو المرجع",
+  "quotation.searchHint": "ابحث بالمرجع أو نوع الشاحنة",
   "quotation.empty": "لم تُقدَّم عروض أسعار لهذا الطلب بعد.",
   "quotation.detail": "عرض السعر",
   "quotation.accept": "قبول العرض",
@@ -381,7 +381,7 @@
 
   "job.title": "المهام",
   "job.headerSubtitle": "تابع التنفيذ والتسليم من مكان واحد",
-  "job.searchHint": "ابحث بالمرجع أو مقدم الخدمة",
+  "job.searchHint": "ابحث بالمرجع أو الحمولة أو الموقع",
   "job.filterActive": "نشطة",
   "job.tripsCount": "{count} رحلات",
   "job.waitingDispatch": "بانتظار التوزيع",

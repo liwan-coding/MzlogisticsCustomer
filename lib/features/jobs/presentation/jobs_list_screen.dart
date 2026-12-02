@@ -43,10 +43,6 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
       if (!_matches(job.status, _filter)) return false;
       return matchesSearch(query, [
         job.reference,
-        if (job.shipment?.usesAdminSelection != true) ...[
-          job.provider?.name,
-          job.provider?.nameAr,
-        ],
         job.shipment?.cargoType,
         job.shipment?.reference,
         job.shipment?.pickupCity,

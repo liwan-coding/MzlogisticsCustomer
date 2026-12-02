@@ -351,7 +351,7 @@
 
   "quotation.title": "Quotations",
   "quotation.compare": "Compare quotations",
-  "quotation.searchHint": "Search by provider or reference",
+  "quotation.searchHint": "Search by reference or truck type",
   "quotation.empty": "No quotations have been submitted for this request.",
   "quotation.detail": "Quotation",
   "quotation.accept": "Accept quotation",
@@ -381,7 +381,7 @@
 
   "job.title": "Jobs",
   "job.headerSubtitle": "Follow execution and delivery in one place",
-  "job.searchHint": "Search by reference or provider",
+  "job.searchHint": "Search by reference, cargo, or location",
   "job.filterActive": "Active",
   "job.tripsCount": "{count} trips",
   "job.waitingDispatch": "Awaiting dispatch",

@@ -23,7 +23,6 @@ class JobCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final locale = i18n.locale.languageCode;
     final status = job.status ?? '';
     final shipment = job.shipment;
     final cargo = shipment?.cargoType?.trim();
@@ -39,9 +38,6 @@ class JobCard extends StatelessWidget {
         reference.isNotEmpty;
     final from = shipment?.pickupCity ?? shipment?.pickupAddress;
     final to = shipment?.deliveryCity ?? shipment?.deliveryAddress;
-    final provider = shipment?.usesAdminSelection == true
-        ? null
-        : job.provider?.displayName(locale);
     final tight = context.isCompact;
     final badge = StatusBadge(status: status, label: i18n.status(status));
     final identity = Column(
@@ -125,11 +121,6 @@ class JobCard extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (provider != null && provider.isNotEmpty)
-                        _FactChip(
-                          icon: Icons.handshake_outlined,
-                          label: provider,
-                        ),
                       _FactChip(
                         icon: Icons.alt_route_outlined,
                         label: i18n.t('job.tripsCount', {'count': '${job.trips.length}'}),
