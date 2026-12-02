@@ -203,6 +203,8 @@
   "home.fleetTitle": "Truck types",
   "home.fleetHint": "Choose a type to start a shipment request",
   "home.fleetRequest": "Request a shipment with {type}",
+  "home.fleetSeeAll": "See all",
+  "home.fleetShowLess": "Show less",
   "home.liveTripNow": "On the road now",
   "home.liveTripFollow": "Follow trip",
   "home.quickAction": "Quick action",

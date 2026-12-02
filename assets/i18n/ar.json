@@ -203,6 +203,8 @@
   "home.fleetTitle": "أنواع الشاحنات",
   "home.fleetHint": "اختر النوع لبدء طلب الشحن",
   "home.fleetRequest": "طلب شحن بنوع {type}",
+  "home.fleetSeeAll": "عرض الكل",
+  "home.fleetShowLess": "عرض أقل",
   "home.liveTripNow": "في الطريق الآن",
   "home.liveTripFollow": "متابعة الرحلة",
   "home.quickAction": "إجراء سريع",
