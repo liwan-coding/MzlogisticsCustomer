@@ -589,6 +589,7 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
                   AppDropdownOption(
                     value: type.code,
                     label: type.displayName(i18n.locale.languageCode),
+                    leading: _truckTypeThumbnail(type.imageUrl),
                   ),
                 AppDropdownOption(
                   value: _otherTruckType,
@@ -610,6 +611,25 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _truckTypeThumbnail(String? url) {
+    const placeholder = Icon(Icons.local_shipping_outlined, size: 20);
+    return SizedBox(
+      width: 40,
+      height: 28,
+      child: url == null || url.isEmpty
+          ? placeholder
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.network(
+                url,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => placeholder,
+              ),
+            ),
     );
   }
 
