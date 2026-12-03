@@ -6,6 +6,19 @@ class QuantityUnits {
   static const pallets = 'pallets';
   static const units = 'units';
 
+  static double? totalItemWeightTons(
+    double? count,
+    double? itemWeight, {
+    required bool kilograms,
+  }) {
+    if (count == null || count <= 0 || !count.isFinite ||
+        itemWeight == null || itemWeight <= 0 || !itemWeight.isFinite) {
+      return null;
+    }
+    final total = count * (kilograms ? itemWeight / 1000 : itemWeight);
+    return total.isFinite ? total : null;
+  }
+
   static const values = [tons, pallets, units];
 
   static String normalize(String? raw) {
