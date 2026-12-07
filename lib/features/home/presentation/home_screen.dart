@@ -838,24 +838,37 @@ class _FleetTypes extends ConsumerWidget {
             )
             .toList();
         if (visible.isEmpty) return const SizedBox.shrink();
+        final locale = i18n.locale.languageCode;
+        String requestLabel(String name) =>
+            i18n.t('home.fleetRequest', {'type': name});
+        void select(TruckTypeOption type) {
+          context.push(
+            Uri(
+              path: '/shipments/new',
+              queryParameters: {'truck': type.code},
+            ).toString(),
+          );
+        }
+
         return _FleetFrame(
           wide: wide,
           title: i18n.t('home.fleetTitle'),
           hint: i18n.t('home.fleetHint'),
-          child: _FleetStrip(
-            types: visible,
-            locale: i18n.locale.languageCode,
-            wide: wide,
-            requestLabel: (name) => i18n.t('home.fleetRequest', {'type': name}),
-            onSelect: (type) {
-              context.push(
-                Uri(
-                  path: '/shipments/new',
-                  queryParameters: {'truck': type.code},
-                ).toString(),
-              );
-            },
-          ),
+          child: wide
+              ? _FleetStrip(
+                  types: visible,
+                  locale: locale,
+                  requestLabel: requestLabel,
+                  onSelect: select,
+                )
+              : _FleetGrid(
+                  types: visible,
+                  locale: locale,
+                  seeAllLabel: i18n.t('home.fleetSeeAll'),
+                  showLessLabel: i18n.t('home.fleetShowLess'),
+                  requestLabel: requestLabel,
+                  onSelect: select,
+                ),
         );
       },
     );
@@ -910,18 +923,121 @@ class _FleetFrame extends StatelessWidget {
   }
 }
 
-class _FleetStrip extends StatefulWidget {
-  const _FleetStrip({
+class _FleetGrid extends StatefulWidget {
+  const _FleetGrid({
     required this.types,
     required this.locale,
-    required this.wide,
+    required this.seeAllLabel,
+    required this.showLessLabel,
     required this.onSelect,
     required this.requestLabel,
   });
 
   final List<TruckTypeOption> types;
   final String locale;
-  final bool wide;
+  final String seeAllLabel;
+  final String showLessLabel;
+  final ValueChanged<TruckTypeOption> onSelect;
+  final String Function(String name) requestLabel;
+
+  @override
+  State<_FleetGrid> createState() => _FleetGridState();
+}
+
+class _FleetGridState extends State<_FleetGrid> {
+  final _gridStart = GlobalKey();
+  bool _expanded = false;
+
+  Future<void> _toggle() async {
+    if (_expanded) {
+      final start = _gridStart.currentContext;
+      if (start != null) {
+        await Scrollable.ensureVisible(start, alignment: 0.2);
+        // Let the home viewport reach the first row before removing later rows.
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      if (mounted) setState(() => _expanded = false);
+    } else {
+      setState(() => _expanded = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const columns = 3;
+    const gap = 10.0;
+    final canExpand = widget.types.length > columns;
+    final expanded = canExpand && _expanded;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth =
+            (constraints.maxWidth - (columns - 1) * gap) / columns;
+        final circle = math.min(tileWidth - 8, 100.0);
+        final labelSize = circle < 84 ? 12.0 : 13.0;
+        final labelHeight = math.max(
+          36.0,
+          MediaQuery.textScalerOf(context).scale(labelSize) * 2.6,
+        );
+
+        return Column(
+          children: [
+            SizedBox.shrink(key: _gridStart),
+            GridView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              primary: false,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: gap,
+                mainAxisSpacing: 14,
+                mainAxisExtent: circle + 10 + labelHeight,
+              ),
+              itemCount: expanded
+                  ? widget.types.length
+                  : math.min(columns, widget.types.length),
+              itemBuilder: (context, index) {
+                final type = widget.types[index];
+                final name = type.displayName(widget.locale);
+                return _FleetTile(
+                  type: type,
+                  name: name,
+                  requestLabel: widget.requestLabel(name),
+                  circleSize: circle,
+                  labelHeight: labelHeight,
+                  labelSize: labelSize,
+                  prominent: index.isEven,
+                  onTap: () => widget.onSelect(type),
+                );
+              },
+            ),
+            if (canExpand)
+              Semantics(
+                expanded: expanded,
+                child: TextButton(
+                  onPressed: _toggle,
+                  child: Text(
+                    expanded ? widget.showLessLabel : widget.seeAllLabel,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _FleetStrip extends StatefulWidget {
+  const _FleetStrip({
+    required this.types,
+    required this.locale,
+    required this.onSelect,
+    required this.requestLabel,
+  });
+
+  final List<TruckTypeOption> types;
+  final String locale;
   final ValueChanged<TruckTypeOption> onSelect;
   final String Function(String name) requestLabel;
 
@@ -963,33 +1079,6 @@ class _FleetStripState extends State<_FleetStrip>
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.wide) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final viewport = constraints.maxWidth.isFinite
-              ? constraints.maxWidth
-              : 320.0;
-          const gap = 10.0;
-          // Three trucks in full, and a slice of the fourth so the row can scroll.
-          const shown = 3.34;
-          const smallShare = 0.88;
-          final averageItem = viewport / shown - gap;
-          final size = (averageItem / ((1 + smallShare) / 2)).clamp(
-            74.0,
-            100.0,
-          );
-          return _strip(
-            size: size,
-            small: size * 0.88,
-            gap: gap,
-            labelHeight: 44,
-            labelSize: size < 84 ? 12 : 13,
-            scroll: true,
-          );
-        },
-      );
-    }
-
     const large = 132.0;
     const small = 88.0;
     return _strip(
@@ -1026,55 +1115,22 @@ class _FleetStripState extends State<_FleetStrip>
                 ? 0.0
                 : -bob * (prominent ? 8 : 5);
             final name = type.displayName(widget.locale);
-            final itemWidth = widget.wide ? circle + 12 : circle;
+            final itemWidth = circle + 12;
             return SizedBox(
               width: itemWidth,
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Transform.translate(
                   offset: Offset(0, lift),
-                  child: Semantics(
-                    button: true,
-                    label: widget.requestLabel(name),
-                    child: Material(
-                      type: MaterialType.transparency,
-                      child: InkWell(
-                        onTap: () => widget.onSelect(type),
-                        mouseCursor: SystemMouseCursors.click,
-                        borderRadius: BorderRadius.circular(24),
-                        focusColor: const Color(0x33F15A22),
-                        child: ExcludeSemantics(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _FleetCircle(
-                                type: type,
-                                size: circle,
-                                prominent: prominent,
-                              ),
-                              const SizedBox(height: 10),
-                              SizedBox(
-                                width: itemWidth,
-                                height: labelHeight,
-                                child: Text(
-                                  bidiIsolate(name),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: _ink,
-                                        fontWeight: FontWeight.w700,
-                                        height: 1.2,
-                                        fontSize: labelSize,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  child: _FleetTile(
+                    type: type,
+                    name: name,
+                    requestLabel: widget.requestLabel(name),
+                    circleSize: circle,
+                    labelHeight: labelHeight,
+                    labelSize: labelSize,
+                    prominent: prominent,
+                    onTap: () => widget.onSelect(type),
                   ),
                 ),
               ),
@@ -1108,6 +1164,74 @@ class _FleetStripState extends State<_FleetStrip>
             itemBuilder: (context, index) => mark(index),
           );
         },
+      ),
+    );
+  }
+}
+
+class _FleetTile extends StatelessWidget {
+  const _FleetTile({
+    required this.type,
+    required this.name,
+    required this.requestLabel,
+    required this.circleSize,
+    required this.labelHeight,
+    required this.labelSize,
+    required this.prominent,
+    required this.onTap,
+  });
+
+  final TruckTypeOption type;
+  final String name;
+  final String requestLabel;
+  final double circleSize;
+  final double labelHeight;
+  final double labelSize;
+  final bool prominent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: requestLabel,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          mouseCursor: SystemMouseCursors.click,
+          borderRadius: BorderRadius.circular(24),
+          focusColor: const Color(0x33F15A22),
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _FleetCircle(
+                  type: type,
+                  size: circleSize,
+                  prominent: prominent,
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  height: labelHeight,
+                  child: Text(
+                    bidiIsolate(name),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: _ink,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      fontSize: labelSize,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -40,6 +40,7 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
   final _cargoType = TextEditingController();
   final _cargoDescription = TextEditingController();
   final _weight = TextEditingController();
+  final _itemWeight = TextEditingController();
   final _volume = TextEditingController();
   final _quantity = TextEditingController();
   final _notes = TextEditingController();
@@ -50,6 +51,8 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
   String? _truckType;
   DateTime? _requiredDate;
   bool _publish = true;
+  bool _perItem = false;
+  bool _kilograms = true;
   bool _submitting = false;
   int _step = 0;
   int _stepDirection = 1;
@@ -68,6 +71,7 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
     }
     _cargoType.addListener(_refreshDraft);
     _weight.addListener(_refreshDraft);
+    _itemWeight.addListener(_refreshDraft);
     _quantity.addListener(_refreshDraft);
     _customTruckType.addListener(_refreshDraft);
   }
@@ -85,12 +89,23 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
     _cargoType.dispose();
     _cargoDescription.dispose();
     _weight.dispose();
+    _itemWeight.dispose();
     _volume.dispose();
     _quantity.dispose();
     _notes.dispose();
     _customTruckType.dispose();
     super.dispose();
   }
+
+  bool get _usesItemWeight => _perItem && !QuantityUnits.isTons(_quantityUnit);
+
+  double? get _weightTons => _usesItemWeight
+      ? QuantityUnits.totalItemWeightTons(
+          double.tryParse(_quantity.text),
+          double.tryParse(_itemWeight.text),
+          kilograms: _kilograms,
+        )
+      : double.tryParse(_weight.text);
 
   bool _validateStep(I18nBundle i18n) {
     if (_step == 0) {
@@ -107,13 +122,19 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
             : i18n.t('shipment.truckTypeRequired');
         return false;
       }
-      if ((double.tryParse(_weight.text) ?? 0) <= 0) {
+      final count = double.tryParse(_quantity.text);
+      final byCount = !QuantityUnits.isTons(_quantityUnit);
+      if (byCount && (count == null || !count.isFinite || count <= 0)) {
+        _error = i18n.t('shipment.quantityRequired');
+        return false;
+      }
+      final weight = _weightTons;
+      if (weight == null || !weight.isFinite || weight <= 0) {
         _error = i18n.t('shipment.weightRequired');
         return false;
       }
-      if (!QuantityUnits.isTons(_quantityUnit) &&
-          (double.tryParse(_quantity.text) ?? 0) <= 0) {
-        _error = i18n.t('shipment.quantityRequired');
+      if (byCount && weight < 0.1) {
+        _error = i18n.t('shipment.totalWeightMinimum');
         return false;
       }
     }
@@ -180,7 +201,9 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
               cargoType: _cargoType.text.trim(),
               truckType: _resolvedTruckType()!,
               cargoDescription: _cargoDescription.text.trim(),
-              weightTons: double.parse(_weight.text),
+              weightTons: _usesItemWeight
+                  ? double.parse(_weightTons!.toStringAsFixed(2))
+                  : _weightTons!,
               volumeCbm: double.tryParse(_volume.text),
               quantity: QuantityUnits.isTons(_quantityUnit)
                   ? double.parse(_weight.text)
@@ -439,6 +462,10 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
 
   Widget _cargoFields(I18nBundle i18n) {
     final byWeight = QuantityUnits.isTons(_quantityUnit);
+    final itemLabel = i18n.t(_quantityUnit == QuantityUnits.pallets
+        ? 'shipment.perPalletWeight'
+        : 'shipment.perUnitWeight');
+    final total = _weightTons;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -488,11 +515,55 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
           ),
           const SizedBox(height: 12),
         ],
+        if (!byWeight) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: Text(i18n.t('shipment.totalWeight')),
+                selected: !_perItem,
+                onSelected: (_) => setState(() => _perItem = false),
+              ),
+              ChoiceChip(
+                label: Text(itemLabel),
+                selected: _perItem,
+                onSelected: (_) => setState(() => _perItem = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         AppTextField(
-          label: i18n.t('shipment.weight'),
-          controller: _weight,
+          label: _usesItemWeight
+              ? itemLabel
+              : i18n.t(byWeight ? 'shipment.weight' : 'shipment.totalWeightTons'),
+          controller: _usesItemWeight ? _itemWeight : _weight,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
+        if (_usesItemWeight) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: Text(i18n.t('shipment.kilograms')),
+                selected: _kilograms,
+                onSelected: (_) => setState(() => _kilograms = true),
+              ),
+              ChoiceChip(
+                label: Text(i18n.t('common.tons')),
+                selected: !_kilograms,
+                onSelected: (_) => setState(() => _kilograms = false),
+              ),
+            ],
+          ),
+          if (total != null)
+            Text(total < 0.1
+                ? i18n.t('shipment.totalWeightMinimum')
+                : '${i18n.t('shipment.totalWeight')}: '
+                    '${total.toStringAsFixed(2)} ${i18n.t('common.tons')}'),
+        ],
         const SizedBox(height: 12),
         AppTextField(
           label: i18n.t('shipment.volume'),
@@ -589,6 +660,7 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
                   AppDropdownOption(
                     value: type.code,
                     label: type.displayName(i18n.locale.languageCode),
+                    leading: _truckTypeThumbnail(type.imageUrl),
                   ),
                 AppDropdownOption(
                   value: _otherTruckType,
@@ -610,6 +682,25 @@ class _CreateShipmentScreenState extends ConsumerState<CreateShipmentScreen> {
           ],
         );
       },
+    );
+  }
+
+  Widget _truckTypeThumbnail(String? url) {
+    const placeholder = Icon(Icons.local_shipping_outlined, size: 20);
+    return SizedBox(
+      width: 40,
+      height: 28,
+      child: url == null || url.isEmpty
+          ? placeholder
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.network(
+                url,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => placeholder,
+              ),
+            ),
     );
   }
 
