@@ -22,9 +22,9 @@ class AppTheme {
     }
   }
 
-  static const double radius = 12;
-  static const double radiusSm = 8;
-  static const double radiusLg = 16;
+  static const double radius = 2;
+  static const double radiusSm = 2;
+  static const double radiusLg = 4;
 
   static ThemeData light(Locale _) {
     final base = ThemeData(
@@ -109,35 +109,41 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.orange,
-          foregroundColor: AppColors.white,
+          foregroundColor: AppColors.ink,
           disabledBackgroundColor: AppColors.mist,
           disabledForegroundColor: AppColors.muted,
           elevation: 0,
-          minimumSize: const Size(48, 50),
+          minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
           ),
-          textStyle: inkText.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+          textStyle: inkText.labelLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.orange,
-          minimumSize: const Size(48, 50),
+          foregroundColor: AppColors.ink,
+          minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          side: const BorderSide(color: AppColors.border),
+          side: const BorderSide(color: AppColors.ink, width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
           ),
-          textStyle: inkText.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+          textStyle: inkText.labelLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.orange,
+          foregroundColor: AppColors.ink,
           minimumSize: const Size(44, 44),
-          textStyle: inkText.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+          textStyle: inkText.labelLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

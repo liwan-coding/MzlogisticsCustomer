@@ -8,6 +8,7 @@ import '../../core/router/section_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import 'app_header.dart';
+import 'brand_mark.dart';
 import 'hero_title_scope.dart';
 import 'inner_hero_band.dart';
 
@@ -140,7 +141,7 @@ class ResponsiveScaffold extends StatelessWidget {
     );
     final scaffold = isDesktop
         ? Scaffold(
-            backgroundColor: const Color(0xFFF7F8FB),
+            backgroundColor: AppColors.surface,
             body: isHome
                 ? Stack(
                     fit: StackFit.expand,
@@ -280,7 +281,7 @@ class DesktopHeaderFrame extends StatelessWidget {
     if (selected < 0) selected = 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FB),
+      backgroundColor: AppColors.surface,
       body: HeroBandHost(
         location: location,
         header: Padding(
@@ -458,78 +459,144 @@ class _TopBar extends StatelessWidget {
   final int unreadCount;
   final ValueChanged<int> onSelect;
 
-  static const _ink = Color(0xFF1C2430);
-  static const _orange = Color(0xFFF15A22);
+  static const _ink = Color(0xFF1A1A1A);
+  static const _orange = Color(0xFFC44021);
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x241C2430),
-            blurRadius: 28,
-            offset: Offset(0, 10),
+    return Material(
+      color: AppColors.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: _ink, width: 1.2),
+        ),
+        child: SizedBox(
+          height: 64,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                const BrandMark(size: 28),
+                const SizedBox(width: 10),
+                _Wordmark(name: i18n.t('app.name')),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var index = 0; index < destinations.length; index++)
+                          _TopNavItem(
+                            label: i18n.t(destinations[index].labelKey),
+                            selected: index == selectedIndex,
+                            onTap: () => onSelect(index),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _LanguageControl(i18n: i18n),
+                      _ChromeOutlineButton(
+                        label: i18n.t('home.stepTrack').toUpperCase(),
+                        icon: Icons.gps_fixed,
+                        onPressed: () => context.go('/jobs'),
+                      ),
+                      const SizedBox(width: 8),
+                      _ChromeFillButton(
+                        label: i18n.t('home.newShipment').toUpperCase(),
+                        onPressed: () => context.push('/shipments/new'),
+                      ),
+                      _NotificationButton(
+                        i18n: i18n,
+                        unreadCount: unreadCount,
+                      ),
+                      const SizedBox(width: 4),
+                      _UserChip(name: userName, role: i18n.t('app.customer')),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChromeOutlineButton extends StatelessWidget {
+  const _ChromeOutlineButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _TopBar._ink,
+        side: const BorderSide(color: _TopBar._ink, width: 1.2),
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: _TopBar._ink),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+              letterSpacing: 0.8,
+            ),
           ),
         ],
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: const Color(0xD4FFFFFF),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0x66FFFFFF)),
-          ),
-          child: SizedBox(
-          height: 64,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _Wordmark(name: i18n.t('app.name')),
-                    ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var index = 0; index < destinations.length; index++)
-                        _TopNavItem(
-                          label: i18n.t(destinations[index].labelKey),
-                          selected: index == selectedIndex,
-                          onTap: () => onSelect(index),
-                        ),
-                    ],
-                  ),
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _LanguageControl(i18n: i18n),
-                            _NotificationButton(
-                              i18n: i18n,
-                              unreadCount: unreadCount,
-                            ),
-                            const SizedBox(width: 4),
-                            _UserChip(name: userName, role: i18n.t('app.customer')),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    );
+  }
+}
+
+class _ChromeFillButton extends StatelessWidget {
+  const _ChromeFillButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: _TopBar._orange,
+        foregroundColor: _TopBar._ink,
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 11,
+          letterSpacing: 0.8,
         ),
       ),
     );
@@ -658,12 +725,12 @@ class _UserChip extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 16,
-              backgroundColor: const Color(0xFF1F8A70),
+              backgroundColor: _TopBar._orange,
               child: Text(
                 initial,
                 style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFFFFDF8),
+                  fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
               ),

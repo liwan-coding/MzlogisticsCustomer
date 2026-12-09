@@ -23,11 +23,11 @@ import 'home_providers.dart';
 
 const _heroImage = 'assets/images/home backround.png';
 const _truckPlaceholder = 'assets/images/truck_placeholder.jpg';
-const _orange = Color(0xFFF15A22);
-const _ink = Color(0xFF1C2430);
-const _muted = Color(0xFF6B7280);
-const _line = Color(0xFFE7E9EF);
-const _canvas = Color(0xFFF7F8FB);
+const _orange = Color(0xFFC44021);
+const _ink = Color(0xFF1A1A1A);
+const _muted = Color(0xFF6B6558);
+const _line = Color(0xFF1A1A1A);
+const _canvas = Color(0xFFF2EFE8);
 
 double _sectionGap(BuildContext context) {
   if (context.isDesktop) return 48;
@@ -68,16 +68,9 @@ TextStyle? _homeTitle(
 
 BoxDecoration _homePanel() {
   return BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(28),
-    border: Border.all(color: _line),
-    boxShadow: const [
-      BoxShadow(
-        color: Color(0x101C2430),
-        blurRadius: 28,
-        offset: Offset(0, 14),
-      ),
-    ],
+    color: const Color(0xFFFFFDF8),
+    borderRadius: BorderRadius.circular(2),
+    border: Border.all(color: _line, width: 1.2),
   );
 }
 
@@ -416,149 +409,111 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final compact = context.isCompact;
-    final headline = wide ? 72.0 : (compact ? 32.0 : 36.0);
+    final headline = wide ? 72.0 : (compact ? 34.0 : 40.0);
     final side = wide ? 56.0 : (compact ? 16.0 : 20.0);
-    final photo = Stack(
-      fit: StackFit.expand,
+    final ctaRow = Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      alignment: WrapAlignment.center,
       children: [
-        _HeroMotion(
-          parallax: true,
-          child: Image.asset(
-            _heroImage,
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-          ),
+        _OutlineButton(
+          label: i18n.t('home.stepTrack').toUpperCase(),
+          icon: Icons.gps_fixed,
+          large: wide,
+          onPressed: () => context.go('/jobs'),
         ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment(0, -0.2),
-              radius: 0.9,
-              colors: [
-                Color(0xC4102033),
-                Color(0x88102033),
-                Color(0x00102033),
-              ],
-              stops: [0.15, 0.48, 0.82],
-            ),
-          ),
+        _OrangeButton(
+          label: i18n.t('home.newShipment').toUpperCase(),
+          icon: Icons.add,
+          large: wide,
+          onPressed: () => context.push('/shipments/new'),
         ),
       ],
     );
-    return SizedBox(
-      width: double.infinity,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: wide ? 520 : (compact ? 300 : 340),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: wide
-                  ? ClipPath(
-                      clipper: const HeroEdgeClipper(),
-                      child: photo,
-                    )
-                  : ClipRRect(
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(28),
-                      ),
-                      child: photo,
-                    ),
+    return ColoredBox(
+      color: _canvas,
+      child: SizedBox(
+        width: double.infinity,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: wide ? 480 : (compact ? 300 : 340),
+          ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              side,
+              wide ? 120 : (compact ? 20 : 28),
+              side,
+              wide ? 56 : (compact ? 28 : 36),
             ),
-            SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  wide ? 118 : (compact ? 16 : 20),
-                  side,
-                  wide ? 120 : (compact ? 28 : 32),
-                ),
-                child: _HeroMotion(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    heightFactor: 1,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 720),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            i18n.t('home.eyebrow'),
-                            textAlign: TextAlign.center,
-                            style: text.labelMedium?.copyWith(
-                              color: const Color(0xFFE8EEF6),
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: rtl ? 0 : 0.6,
-                            ),
+            child: _HeroMotion(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 860),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: _ink, width: 1.2),
+                        ),
+                        child: Text(
+                          i18n.t('home.eyebrow').toUpperCase(),
+                          textAlign: TextAlign.center,
+                          style: text.labelSmall?.copyWith(
+                            color: _ink,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: rtl ? 0 : 1.2,
+                            fontSize: 11,
                           ),
-                          SizedBox(height: wide ? 14 : (compact ? 8 : 10)),
-                          Text(
-                            i18n.t('home.heroLead'),
-                            textAlign: TextAlign.center,
-                            style: text.displaySmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              height: compact ? 1.15 : 1.05,
-                              fontSize: headline,
-                            ),
-                          ),
-                          Text(
-                            i18n.t('home.heroAccent'),
-                            textAlign: TextAlign.center,
-                            style: text.displaySmall?.copyWith(
-                              color: _orange,
-                              fontWeight: FontWeight.w700,
-                              height: compact ? 1.15 : 1.05,
-                              fontSize: headline,
-                            ),
-                          ),
-                          SizedBox(height: wide ? 18 : (compact ? 10 : 14)),
-                          Text(
-                            i18n.t('home.heroBody'),
-                            textAlign: TextAlign.center,
-                            style: text.bodyLarge?.copyWith(
-                              color: const Color(0xFFE4EAF2),
-                              height: 1.45,
-                              fontSize: wide ? 20 : (compact ? 15 : 16),
-                            ),
-                          ),
-                          SizedBox(height: wide ? 40 : (compact ? 16 : 22)),
-                          wide
-                              ? _OrangeButton(
-                                  label: i18n.t('home.newShipment'),
-                                  icon: Icons.add,
-                                  pulse: true,
-                                  large: true,
-                                  onPressed: () =>
-                                      context.push('/shipments/new'),
-                                )
-                              : FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: _OrangeButton(
-                                    label: i18n.t('home.newShipment'),
-                                    icon: Icons.add,
-                                    pulse: true,
-                                    onPressed: () =>
-                                        context.push('/shipments/new'),
-                                  ),
-                                ),
-                        ],
+                        ),
                       ),
-                    ),
+                      SizedBox(height: wide ? 22 : (compact ? 14 : 16)),
+                      Text(
+                        i18n.t('home.heroLead'),
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(
+                          color: _ink,
+                          fontWeight: FontWeight.w800,
+                          height: compact ? 1.1 : 1.02,
+                          fontSize: headline,
+                          letterSpacing: -1.2,
+                        ),
+                      ),
+                      Text(
+                        i18n.t('home.heroAccent'),
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(
+                          color: _orange,
+                          fontWeight: FontWeight.w800,
+                          height: compact ? 1.1 : 1.02,
+                          fontSize: headline,
+                          letterSpacing: -1.2,
+                        ),
+                      ),
+                      SizedBox(height: wide ? 18 : (compact ? 12 : 14)),
+                      Text(
+                        i18n.t('home.heroBody'),
+                        textAlign: TextAlign.center,
+                        style: text.bodyLarge?.copyWith(
+                          color: _muted,
+                          height: 1.5,
+                          fontSize: wide ? 18 : (compact ? 14 : 15),
+                        ),
+                      ),
+                      SizedBox(height: wide ? 36 : (compact ? 20 : 24)),
+                      ctaRow,
+                    ],
                   ),
                 ),
               ),
             ),
-            if (wide)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: _EdgeRoad(from: from, to: to, rtl: rtl),
-                ),
-              ),
-          ],
+          ),
         ),
       ),
     );
@@ -1905,8 +1860,8 @@ class _Glance extends StatelessWidget {
         onTap: () => context.go('/shipments'),
       ),
       _GlanceCard(
-        tint: const Color(0xFFF3EEFF),
-        accent: const Color(0xFF7C5CD6),
+        tint: const Color(0xFFE8E4DA),
+        accent: _ink,
         icon: Icons.inventory_2_outlined,
         value: '${summary.shipmentsTotal}',
         label: i18n.t('home.shipmentsTotal'),
@@ -2844,20 +2799,21 @@ class _OrangeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconSize = large ? 24.0 : 16.0;
-    final radius = large ? 16.0 : 10.0;
+    final iconSize = large ? 20.0 : 16.0;
+    const radius = 2.0;
     final labelStyle = TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-      fontSize: large ? 18 : 14,
+      color: _ink,
+      fontWeight: FontWeight.w800,
+      fontSize: large ? 15 : 13,
       height: 1.2,
+      letterSpacing: 0.8,
     );
     final child = Row(
       mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: iconSize, color: Colors.white),
+          Icon(icon, size: iconSize, color: _ink),
           SizedBox(width: large ? 10 : 6),
         ],
         if (expanded)
@@ -2871,20 +2827,18 @@ class _OrangeButton extends StatelessWidget {
           )
         else
           Text(label, maxLines: 1, style: labelStyle),
-        SizedBox(width: large ? 12 : 6),
-        Icon(Icons.arrow_forward, size: large ? 22 : 16, color: Colors.white),
       ],
     );
     final button = FilledButton(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: _orange,
-        foregroundColor: Colors.white,
-        minimumSize: Size(0, large ? 64 : 44),
+        foregroundColor: _ink,
+        minimumSize: Size(0, large ? 52 : 44),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: EdgeInsets.symmetric(
-          horizontal: large ? 28 : 14,
-          vertical: large ? 16 : 8,
+          horizontal: large ? 24 : 14,
+          vertical: large ? 14 : 10,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
@@ -2897,6 +2851,57 @@ class _OrangeButton extends StatelessWidget {
         : button;
     if (!pulse) return sized;
     return _PulsingButton(radius: radius, subtle: !large, child: sized);
+  }
+}
+
+class _OutlineButton extends StatelessWidget {
+  const _OutlineButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.large = false,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final IconData? icon;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconSize = large ? 18.0 : 16.0;
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _ink,
+        side: const BorderSide(color: _ink, width: 1.2),
+        minimumSize: Size(0, large ? 52 : 44),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: EdgeInsets.symmetric(
+          horizontal: large ? 22 : 14,
+          vertical: large ? 14 : 10,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: iconSize, color: _ink),
+            SizedBox(width: large ? 10 : 6),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              color: _ink,
+              fontWeight: FontWeight.w800,
+              fontSize: large ? 15 : 13,
+              letterSpacing: 0.8,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
