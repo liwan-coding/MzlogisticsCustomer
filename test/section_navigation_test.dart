@@ -13,6 +13,9 @@ import 'package:mz_logistics_customer_app/features/jobs/data/job_model.dart';
 import 'package:mz_logistics_customer_app/features/jobs/presentation/job_providers.dart';
 import 'package:mz_logistics_customer_app/features/notifications/data/notification_model.dart';
 import 'package:mz_logistics_customer_app/features/notifications/presentation/notification_providers.dart';
+import 'package:mz_logistics_customer_app/features/quotations/data/quotation_model.dart';
+import 'package:mz_logistics_customer_app/features/quotations/presentation/quotation_providers.dart';
+import 'package:mz_logistics_customer_app/features/quotations/presentation/quotations_screen.dart';
 import 'package:mz_logistics_customer_app/features/shipments/data/shipment_model.dart';
 import 'package:mz_logistics_customer_app/features/shipments/data/truck_type.dart';
 import 'package:mz_logistics_customer_app/features/shipments/presentation/shipment_providers.dart';
@@ -48,6 +51,8 @@ void main() {
 
     expect(find.text('Jobs').hitTestable(), findsWidgets);
     expect(find.byType(BackButtonIcon), findsNothing);
+    expect(find.text('JOB-7'), findsOneWidget);
+    expect(find.text('Legacy Carrier'), findsNothing);
 
     router.push('/jobs/7');
     await _settle(tester);
@@ -56,6 +61,8 @@ void main() {
     expect(find.text('Jobs').hitTestable(), findsOneWidget);
     expect(find.byType(BackButtonIcon).hitTestable(), findsOneWidget);
     expect(find.text('Customer'), findsNothing);
+    expect(find.text('JOB-7'), findsOneWidget);
+    expect(find.text('Legacy Carrier'), findsNothing);
 
     await tester.tap(find.text('Jobs').hitTestable());
     await _settle(tester);
@@ -66,6 +73,28 @@ void main() {
     await tester.binding.handlePopRoute();
     await _settle(tester);
     expect(router.state.uri.path, '/home');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('quotation cards and details use references even with older responses', (
+    tester,
+  ) async {
+    final router = await _pumpShell(tester, const Size(390, 844));
+    router.go('/shipments/7/quotations');
+    await _settle(tester);
+    expect(find.text('Q-8'), findsOneWidget);
+    expect(find.text('Legacy Carrier'), findsNothing);
+
+    router.push('/quotations/8');
+    await _settle(tester);
+    expect(
+      find.descendant(
+        of: find.byType(QuotationDetailScreen),
+        matching: find.text('Q-8').hitTestable(),
+      ),
+      findsWidgets,
+    );
+    expect(find.text('Legacy Carrier'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -179,22 +208,36 @@ Future<GoRouter> _pumpShell(WidgetTester tester, Size size) async {
           ),
         ),
         jobsProvider.overrideWith(
-          (ref) async => const PagedResult<TransportJob>(
-            items: [],
-            meta: PaginationMeta(),
+          (ref) async => PagedResult<TransportJob>(
+            items: [_legacyJob(7)],
+            meta: const PaginationMeta(),
           ),
         ),
         jobDetailProvider.overrideWith(
-          (ref, id) async =>
-              TransportJob(id: id, reference: 'JOB-$id', status: 'completed'),
+          (ref, id) async => _legacyJob(id),
         ),
         dashboardProvider.overrideWith((ref) async => _summary),
+        featuredInTransitTripProvider.overrideWith((ref) async => null),
         shipmentsProvider.overrideWith(
           (ref) async => const PagedResult<ShipmentRequest>(
             items: [],
             meta: PaginationMeta(),
           ),
         ),
+        shipmentDetailProvider(7).overrideWith(
+          (ref) async => const ShipmentRequest(
+            id: 7,
+            status: 'published',
+            offerSelectionMode: 'customer',
+          ),
+        ),
+        quotationsByShipmentProvider(7).overrideWith(
+          (ref) async => PagedResult<Quotation>(
+            items: [_legacyQuotation()],
+            meta: const PaginationMeta(),
+          ),
+        ),
+        quotationDetailProvider(8).overrideWith((ref) async => _legacyQuotation()),
         truckTypesProvider.overrideWith((ref) async => const <TruckTypeOption>[]),
       ],
       child: MaterialApp.router(
@@ -205,6 +248,10 @@ Future<GoRouter> _pumpShell(WidgetTester tester, Size size) async {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child ?? const SizedBox.shrink(),
+        ),
         routerConfig: router,
       ),
     ),
@@ -217,6 +264,23 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
+
+const _legacyProvider = {'id': 5, 'name': 'Legacy Carrier', 'name_ar': 'الناقل السابق'};
+
+TransportJob _legacyJob(int id) => TransportJob.fromJson({
+  'id': id,
+  'reference': 'JOB-$id',
+  'status': 'completed',
+  'provider': _legacyProvider,
+});
+
+Quotation _legacyQuotation() => Quotation.fromJson({
+  'id': 8,
+  'reference': 'Q-8',
+  'status': 'submitted',
+  'total_price': 125,
+  'provider': _legacyProvider,
+});
 
 class _SignedInAuth extends AuthController {
   @override

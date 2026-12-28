@@ -342,7 +342,6 @@ class ShipmentQuotationsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final locale = i18n.locale.languageCode;
     final title = quotations.isEmpty
         ? i18n.t('quotation.title')
         : showCompare
@@ -366,7 +365,7 @@ class ShipmentQuotationsSection extends StatelessWidget {
           else
             for (var index = 0; index < quotations.length; index++) ...[
               if (index > 0) const Divider(height: 1, color: AppColors.border),
-              _QuotationRow(i18n: i18n, locale: locale, quotation: quotations[index]),
+              _QuotationRow(i18n: i18n, quotation: quotations[index]),
             ],
         ],
       ),
@@ -595,23 +594,18 @@ class _RouteStop extends StatelessWidget {
 class _QuotationRow extends StatelessWidget {
   const _QuotationRow({
     required this.i18n,
-    required this.locale,
     required this.quotation,
   });
 
   final I18nBundle i18n;
-  final String locale;
   final Quotation quotation;
 
   @override
   Widget build(BuildContext context) {
-    final provider = quotation.provider?.displayName(locale);
     final reference = quotation.reference?.trim();
-    final title = (provider != null && provider.isNotEmpty && provider != '—')
-        ? provider
-        : (reference != null && reference.isNotEmpty)
-            ? reference
-            : i18n.t('quotation.detail');
+    final title = reference != null && reference.isNotEmpty
+        ? reference
+        : i18n.t('quotation.detail');
 
     return AppListCard(
       embedded: true,
@@ -623,12 +617,6 @@ class _QuotationRow extends StatelessWidget {
         tone: AppGlyphTone.navy,
       ),
       title: title,
-      subtitle: provider != null &&
-              provider.isNotEmpty &&
-              reference != null &&
-              reference.isNotEmpty
-          ? reference
-          : null,
       meta: formatAmount(quotation.totalPrice, currency: quotation.currency ?? 'OMR'),
       trailing: StatusBadge(
         status: quotation.status ?? '',

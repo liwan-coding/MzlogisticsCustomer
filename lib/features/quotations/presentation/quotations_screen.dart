@@ -84,8 +84,6 @@ class _QuotationsScreenState extends ConsumerState<QuotationsScreen> {
       if (!_matchesQuotation(quotation.status, _filter)) return false;
       return matchesSearch(query, [
         quotation.reference,
-        quotation.provider?.name,
-        quotation.provider?.nameAr,
         quotation.truckType,
         quotation.truckTypeLabel,
       ]);
@@ -343,9 +341,7 @@ class _QuotationCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          quotation.provider?.displayName(locale) ??
-                              quotation.reference ??
-                              '—',
+                          quotation.reference ?? i18n.t('quotation.detail'),
                           maxLines: tight ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium
@@ -536,11 +532,7 @@ class QuotationDetailScreen extends ConsumerWidget {
                 AppAppear(
                   index: 0,
                   child: EntitySummaryCard(
-                    title:
-                        quotation.provider?.displayName(locale) ??
-                        quotation.reference ??
-                        i18n.t('quotation.detail'),
-                    subtitle: quotation.reference,
+                    title: quotation.reference ?? i18n.t('quotation.detail'),
                     icon: Icons.request_quote_rounded,
                     accent: AppColors.statusForeground(status)
                         .withValues(alpha: 0.85),

@@ -53,38 +53,119 @@ void main() {
     expect(before - after, closeTo(140, 6));
   });
 
-  testWidgets('phone fleet peeks the fourth truck', (tester) async {
+  testWidgets('phone fleet shows three trucks and expands in place', (
+    tester,
+  ) async {
     await _pumpHome(
       tester,
       const Size(360, 800),
       _english,
-      truckTypes: const [
-        TruckTypeOption(code: 'flatbed', name: 'Flatbed', nameAr: 'سطحة'),
-        TruckTypeOption(code: 'reefer', name: 'Reefer', nameAr: 'مبرد'),
-        TruckTypeOption(code: 'trailer', name: 'Trailer', nameAr: 'تريلا'),
-        TruckTypeOption(code: 'tipper', name: 'Tipper', nameAr: 'قلاب'),
-      ],
+      truckTypes: _truckTypes,
     );
+    final seeAll = find.text('See all');
+    final showLess = find.text('Show less');
     await tester.scrollUntilVisible(
-      find.text('Choose a type to start a shipment request'),
+      seeAll,
       200,
       scrollable: find.byType(Scrollable).first,
     );
+
+    final first = find.textContaining('Flatbed');
+    final third = find.textContaining('Trailer');
+    final fourth = find.textContaining('Tipper');
+    final last = find.textContaining('Heavy hauler');
+    expect(first, findsOneWidget);
+    expect(find.textContaining('Reefer'), findsOneWidget);
+    expect(third, findsOneWidget);
+    expect(fourth, findsNothing);
+    expect(last, findsNothing);
+    expect(tester.getRect(third).right, lessThanOrEqualTo(360));
+    expect(tester.getCenter(third).dy, tester.getCenter(first).dy);
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    expect(grid.scrollDirection, Axis.vertical);
+    expect(grid.physics, isA<NeverScrollableScrollPhysics>());
+
+    await tester.tap(seeAll);
+    await tester.pumpAndSettle();
+    expect(seeAll, findsNothing);
+    expect(showLess, findsOneWidget);
+    expect(fourth, findsOneWidget);
+    expect(last, findsOneWidget);
+    expect(
+      tester.getCenter(fourth).dy,
+      greaterThan(tester.getCenter(third).dy),
+    );
+    expect(
+      tester.getCenter(fourth).dx,
+      closeTo(tester.getCenter(first).dx, 0.5),
+    );
+
+    await tester.ensureVisible(showLess);
     await tester.pump();
+    await tester.tap(showLess);
+    await tester.pumpAndSettle();
+    expect(seeAll, findsOneWidget);
+    expect(showLess, findsNothing);
+    expect(fourth, findsNothing);
+    expect(last, findsNothing);
+    expect(seeAll.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
-    final width = tester.view.physicalSize.width;
-    Rect itemRect(String name) {
-      final label = find.textContaining(name);
-      final item = find.ancestor(of: label, matching: find.byType(InkWell));
-      return tester.getRect(item);
-    }
+  testWidgets('phone fleet hides the toggle for three truck types', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      const Size(360, 800),
+      _english,
+      truckTypes: _truckTypes.take(3).toList(),
+    );
+    await tester.scrollUntilVisible(
+      find.textContaining('Trailer'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('See all'), findsNothing);
+    expect(find.text('Show less'), findsNothing);
+    expect(find.textContaining('Trailer'), findsOneWidget);
+  });
 
-    final third = itemRect('Trailer');
-    final fourth = itemRect('Tipper');
-    expect(third.left, greaterThanOrEqualTo(0));
-    expect(third.right, lessThanOrEqualTo(width + 1));
-    expect(fourth.left, lessThan(width));
-    expect(fourth.right, greaterThan(width + 8));
+  testWidgets('narrow Arabic fleet opens a shipment from the expanded grid', (
+    tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      const Size(320, 800),
+      _arabic,
+      textScale: 1.6,
+      truckTypes: _truckTypes,
+    );
+    final seeAll = find.text('عرض الكل');
+    final first = find.textContaining('سطحة');
+    final third = find.textContaining('تريلا');
+    await tester.scrollUntilVisible(
+      seeAll,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(tester.getCenter(first).dx, greaterThan(tester.getCenter(third).dx));
+
+    await tester.ensureVisible(seeAll);
+    await tester.pump();
+    await tester.tap(seeAll);
+    await tester.pumpAndSettle();
+    final fourth = find.textContaining('قلاب');
+    expect(find.text('عرض أقل'), findsOneWidget);
+    expect(
+      tester.getCenter(fourth).dx,
+      closeTo(tester.getCenter(first).dx, 0.5),
+    );
+    await tester.ensureVisible(fourth);
+    await tester.pump();
+    await tester.tap(fourth);
+    await tester.pumpAndSettle();
+    expect(find.text('truck:tipper'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -210,6 +291,24 @@ void main() {
   });
 }
 
+const _truckTypes = [
+  TruckTypeOption(code: 'flatbed', name: 'Flatbed', nameAr: 'سطحة'),
+  TruckTypeOption(code: 'reefer', name: 'Reefer', nameAr: 'مبرد'),
+  TruckTypeOption(code: 'trailer', name: 'Trailer', nameAr: 'تريلا'),
+  TruckTypeOption(code: 'tipper', name: 'Tipper', nameAr: 'قلاب'),
+  TruckTypeOption(code: 'lowbed', name: 'Lowbed', nameAr: 'ناقلة منخفضة'),
+  TruckTypeOption(
+    code: 'curtain',
+    name: 'Curtainsider',
+    nameAr: 'شاحنة بستارة',
+  ),
+  TruckTypeOption(
+    code: 'heavy_haul',
+    name: 'Heavy hauler',
+    nameAr: 'ناقلة حمولات ثقيلة',
+  ),
+];
+
 const _summary = DashboardSummary(
   shipmentsOpen: 12,
   shipmentsTotal: 20,
@@ -251,6 +350,8 @@ const _arabic = I18nBundle(
     'home.fleetTitle': 'أنواع الشاحنات',
     'home.fleetHint': 'اختر النوع لبدء طلب الشحن',
     'home.fleetRequest': 'طلب شحن بنوع {type}',
+    'home.fleetSeeAll': 'عرض الكل',
+    'home.fleetShowLess': 'عرض أقل',
     'home.liveTripNow': 'في الطريق الآن',
     'home.liveTripFollow': 'متابعة الرحلة',
     'home.quickAction': 'إجراء سريع',
@@ -325,6 +426,8 @@ const _english = I18nBundle(
     'home.fleetTitle': 'Truck types',
     'home.fleetHint': 'Choose a type to start a shipment request',
     'home.fleetRequest': 'Request a shipment with {type}',
+    'home.fleetSeeAll': 'See all',
+    'home.fleetShowLess': 'Show less',
     'home.liveTripNow': 'On the road now',
     'home.liveTripFollow': 'Follow trip',
     'home.quickAction': 'Quick action',

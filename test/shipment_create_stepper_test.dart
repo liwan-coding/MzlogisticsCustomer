@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mz_logistics_customer_app/features/shipments/data/quantity_units.dart';
 import 'package:mz_logistics_customer_app/features/shipments/presentation/widgets/shipment_create_stepper.dart';
 
 void main() {
+  test('calculates shipment tons from item count and unit weight', () {
+    expect(QuantityUnits.totalItemWeightTons(10, 10, kilograms: true), 0.1);
+    expect(QuantityUnits.totalItemWeightTons(20, 10, kilograms: true), 0.2);
+    expect(QuantityUnits.totalItemWeightTons(4, 0.5, kilograms: false), 2);
+    expect(QuantityUnits.totalItemWeightTons(5, 10, kilograms: true), 0.05);
+    expect(QuantityUnits.totalItemWeightTons(0, 10, kilograms: true), isNull);
+  });
+
   const steps = [
     ShipmentCreateStep(label: 'Cargo', icon: Icons.inventory_2_outlined),
     ShipmentCreateStep(label: 'Route', icon: Icons.route_rounded),

@@ -4,10 +4,15 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 
 class AppDropdownOption<T> {
-  const AppDropdownOption({required this.value, required this.label});
+  const AppDropdownOption({
+    required this.value,
+    required this.label,
+    this.leading,
+  });
 
   final T value;
   final String label;
+  final Widget? leading;
 }
 
 class AppDropdown<T> extends StatefulWidget {
@@ -109,6 +114,7 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
         for (final option in widget.options)
           _OptionButton(
             label: option.label,
+            leading: option.leading,
             selected: option.value == widget.value,
             width: menuWidth ?? 0,
             onPressed: canOpen ? () => widget.onChanged!(option.value) : null,
@@ -158,12 +164,14 @@ class _AppDropdownState<T> extends State<AppDropdown<T>> {
 class _OptionButton extends StatelessWidget {
   const _OptionButton({
     required this.label,
+    this.leading,
     required this.selected,
     required this.width,
     required this.onPressed,
   });
 
   final String label;
+  final Widget? leading;
   final bool selected;
   final double width;
   final VoidCallback? onPressed;
@@ -188,6 +196,7 @@ class _OptionButton extends StatelessWidget {
       ),
       child: Row(
         children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 8)],
           Expanded(
             child: Text(
               label,

@@ -65,8 +65,11 @@ void main() {
     );
 
     expect(find.textContaining('From'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Coastal Freight'), 300);
-    expect(find.text('Coastal Freight'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Q-4'), 300);
+    expect(find.text('Q-3'), findsOneWidget);
+    expect(find.text('Q-4'), findsOneWidget);
+    expect(find.text('Coastal Freight'), findsNothing);
+    expect(find.text('Gulf Haulage'), findsNothing);
     expect(find.byKey(const Key('shipment-compare')), findsOneWidget);
     expect(find.byKey(const Key('shipment-publish')), findsNothing);
     expect(tester.takeException(), isNull);
@@ -104,6 +107,10 @@ void main() {
     expect(find.text('انشره ليصلك عروض الأسعار من مقدمي الخدمة.'), findsNothing);
     expect(find.textContaining('قارنها واختر'), findsOneWidget);
     expect(find.byKey(const Key('shipment-compare')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Q-8'), 300);
+    await tester.pumpAndSettle();
+    expect(find.text('Q-8'), findsOneWidget);
+    expect(find.text('النقل الساحلي'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

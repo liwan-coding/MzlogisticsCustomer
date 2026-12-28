@@ -47,7 +47,6 @@ class JobDetailScreen extends ConsumerWidget {
           await ref.read(jobDetailProvider(jobId).future);
         },
         builder: (job) {
-          final locale = i18n.locale.languageCode;
           final status = job.status ?? '';
           final cargo = job.shipment?.cargoType?.trim();
           final reference = job.reference?.trim();
@@ -92,12 +91,6 @@ class JobDetailScreen extends ConsumerWidget {
             accent: AppColors.statusForeground(status).withValues(alpha: 0.85),
             badge: StatusBadge(status: status, label: i18n.status(status)),
             facts: [
-              if (job.shipment?.usesAdminSelection != true)
-                EntityFact(
-                  i18n.t('common.provider'),
-                  job.provider?.displayName(locale) ?? '—',
-                  icon: Icons.handshake_outlined,
-                ),
               EntityFact(
                 i18n.t('common.amount'),
                 formatAmount(job.totalPrice, currency: job.currency ?? 'OMR'),
